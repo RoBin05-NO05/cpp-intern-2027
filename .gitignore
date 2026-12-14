@@ -2,3 +2,12 @@ test
 hello
 *.o
 build/
+refs
+refs.exe
+ctor_dtor
+refs
+refs.exe
+ctor_dtor
+refs
+refs.exe
+cdor_ddor
