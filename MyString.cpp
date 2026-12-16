@@ -57,10 +57,10 @@ MyString::MyString(const MyString& s){
 
 MyString& MyString::operator=(const MyString& other){
     if(this != &other){
-        char* newData = new char[other.len + 1];
-        strcpy(newData,other.data_);
-        delete[] this->data_;
-        this->len = other.len;
+        char* newData = new char[other.len + 1]; // 分配新内存
+        strcpy(newData,other.data_); // 拷贝内容
+        delete[] this->data_; // 释放旧内存
+        this->len = other.len; // 接管新内存
         this->data_ = newData;
     }
     return *this;
