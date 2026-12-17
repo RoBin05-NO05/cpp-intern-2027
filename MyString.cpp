@@ -10,6 +10,9 @@ public:
     MyString& operator=(const MyString& other); // v1
     ~MyString(); // v1
     bool operator==(const MyString& other) const; // v2
+    char& operator[](size_t i) { return data_[i]; } // v2
+    const char& operator[](size_t i) const { return data_[i]; } // v2
+    MyString& operator+=(const MyString& other); // v2
 
     size_t size() const { return len; }
     const char* c_str() const { return data_; }
@@ -22,6 +25,7 @@ private:
 void take(MyString s) { std::cout << "take: " << s.c_str() << "\n"; }
 
 std::ostream& operator<<(std::ostream& os,const MyString& s); // v2
+MyString operator+(const MyString& a, const MyString& b); // v2
 
 int main() {
     MyString a("hello");
@@ -41,6 +45,23 @@ int main() {
     MyString s1("hello"), s2("hello"), s3("world");
     std::cout << s1 << " " << s2 << " " << s3 << "\n";   // hello hello world
     std::cout << (s1 == s2) << " " << (s1 == s3) << "\n"; // 1 0
+
+    MyString x("hello"), y(" world");
+    MyString z = x + y;
+    std::cout << z << "\n";                    // hello world
+
+    x += y;
+    std::cout << x << " " << (x == z) << "\n"; // hello world 1
+
+    x[0] = 'H';
+    std::cout << x << "\n";                    // Hello world
+
+    const MyString d("abc");
+    std::cout << d[1] << "\n";                 // b
+
+    MyString e("x");
+    e += e;
+    std::cout << e << "\n";                    // xx
     return 0;
 }
 
@@ -87,4 +108,20 @@ bool MyString::operator==(const MyString& other) const {
 std::ostream& operator<<(std::ostream& os, const MyString& s){
     os << s.c_str();
     return os;
+}
+
+MyString& MyString::operator+=(const MyString& other) {
+    char* newData = new char[len + other.len + 1];
+    strcpy(newData, data_);
+    strcat(newData, other.data_);
+    delete[] data_;
+    data_ = newData;
+    len = len + other.len;
+    return *this;
+}
+
+MyString operator+(const MyString& a, const MyString& b) { 
+    MyString result = a;
+    result += b;
+    return result;
 }
