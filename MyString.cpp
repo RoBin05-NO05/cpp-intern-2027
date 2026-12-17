@@ -4,11 +4,12 @@
 
 class MyString {
 public:
-    MyString();
-    explicit MyString(const char* s);
-    MyString(const MyString& other);
-    MyString& operator=(const MyString& other);
-    ~MyString();
+    MyString(); // v1
+    explicit MyString(const char* s); // v1
+    MyString(const MyString& other); // v1
+    MyString& operator=(const MyString& other); // v1
+    ~MyString(); // v1
+    bool operator==(const MyString& other) const; // v2
 
     size_t size() const { return len; }
     const char* c_str() const { return data_; }
@@ -19,6 +20,8 @@ private:
 };
 
 void take(MyString s) { std::cout << "take: " << s.c_str() << "\n"; }
+
+std::ostream& operator<<(std::ostream& os,const MyString& s); // v2
 
 int main() {
     MyString a("hello");
@@ -34,6 +37,10 @@ int main() {
 
     MyString empty;
     std::cout << "empty size=" << empty.size() << "\n";
+
+    MyString s1("hello"), s2("hello"), s3("world");
+    std::cout << s1 << " " << s2 << " " << s3 << "\n";   // hello hello world
+    std::cout << (s1 == s2) << " " << (s1 == s3) << "\n"; // 1 0
     return 0;
 }
 
@@ -59,13 +66,25 @@ MyString& MyString::operator=(const MyString& other){
     if(this != &other){
         char* newData = new char[other.len + 1]; // 分配新内存
         strcpy(newData,other.data_); // 拷贝内容
-        delete[] this->data_; // 释放旧内存
-        this->len = other.len; // 接管新内存
-        this->data_ = newData;
+        delete[] data_; // 释放旧内存
+        len = other.len; // 接管新内存
+        data_ = newData;
     }
     return *this;
 }
 
 MyString::~MyString(){
     delete[] MyString::data_;
+}
+
+bool MyString::operator==(const MyString& other) const {
+    if(this == &other) return true;
+    if(len != other.len) return false;
+    bool is_same = !strcmp(data_, other.data_);
+    return is_same;
+}
+
+std::ostream& operator<<(std::ostream& os, const MyString& s){
+    os << s.c_str();
+    return os;
 }
