@@ -1,18 +1,21 @@
 #include <cstddef>
 #include <cstring>
 #include <iostream>
+#include <utility>
 
 class MyString {
 public:
-    MyString(); // v1
-    explicit MyString(const char* s); // v1
-    MyString(const MyString& other); // v1
-    MyString& operator=(const MyString& other); // v1
-    ~MyString(); // v1
-    bool operator==(const MyString& other) const; // v2
-    char& operator[](size_t i) { return data_[i]; } // v2
-    const char& operator[](size_t i) const { return data_[i]; } // v2
-    MyString& operator+=(const MyString& other); // v2
+    MyString();
+    explicit MyString(const char* s);
+    MyString(const MyString& other);
+    MyString& operator=(const MyString& other);
+    ~MyString();
+    bool operator==(const MyString& other) const; 
+    char& operator[](size_t i) { return data_[i]; } 
+    const char& operator[](size_t i) const { return data_[i]; } 
+    MyString& operator+=(const MyString& other); 
+    MyString(MyString&& other) noexcept;
+    MyString& operator=(MyString&& other) noexcept;
 
     size_t size() const { return len; }
     const char* c_str() const { return data_; }
@@ -24,8 +27,8 @@ private:
 
 void take(MyString s) { std::cout << "take: " << s.c_str() << "\n"; }
 
-std::ostream& operator<<(std::ostream& os,const MyString& s); // v2
-MyString operator+(const MyString& a, const MyString& b); // v2
+std::ostream& operator<<(std::ostream& os,const MyString& s); 
+MyString operator+(const MyString& a, const MyString& b); 
 
 int main() {
     MyString a("hello");
@@ -62,6 +65,31 @@ int main() {
     MyString e("x");
     e += e;
     std::cout << e << "\n";                    // xx
+
+        // 拷贝测试
+    MyString copySrc("hello");
+    MyString copyObj = copySrc;
+    MyString copyDst;
+    copyDst = copySrc;
+    copyDst = copyDst;              // 自赋值
+    take(copySrc);
+
+    std::cout << copySrc.c_str() << " " << copySrc.size() << "\n";
+    std::cout << copyObj.c_str() << " " << copyObj.size() << "\n";
+    std::cout << copyDst.c_str() << " " << copyDst.size() << "\n";
+
+    // 移动测试
+    MyString moveSrc("hello");
+    MyString moveObj = std::move(moveSrc);        // 移动构造
+    std::cout << moveObj.c_str() << " " << moveObj.size() << "\n";
+    std::cout << moveSrc.size() << "\n";
+
+    MyString moveDst;
+    moveDst = std::move(moveObj);                  // 移动赋值
+    std::cout << moveDst.c_str() << " " << moveDst.size() << "\n";
+    std::cout << moveObj.size() << "\n";
+
+    moveDst = std::move(moveDst);                  // 自移动
     return 0;
 }
 
@@ -124,4 +152,20 @@ MyString operator+(const MyString& a, const MyString& b) {
     MyString result = a;
     result += b;
     return result;
+}
+
+MyString::MyString(MyString&& other) noexcept : data_(other.data_), len(other.len) {
+    other.data_ = nullptr;
+    other.len = 0;
+}
+
+MyString& MyString::operator=(MyString&& other) noexcept {
+    if(this != &other){
+        delete[] data_;
+        data_ = other.data_;
+        len = other.len;
+        other.data_ = nullptr;
+        other.len = 0;
+    }
+    return *this;
 }
